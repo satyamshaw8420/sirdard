@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import * as ReactRouterDOM from 'react-router-dom';
 import { signInWithGoogle } from '../services/auth';
 import { useAuth } from '../contexts/AuthContext';
@@ -13,23 +13,7 @@ const SignIn: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showConfetti, setShowConfetti] = useState(false);
-  const [windowSize, setWindowSize] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  });
   const { login } = useAuth();
-
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowSize({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   const handleGoogleLogin = async () => {
     setLoading(true);
@@ -41,31 +25,27 @@ const SignIn: React.FC = () => {
       // Log the full user object as requested
       console.log("User successfully logged in:", user);
       
+      // Check if this is the user's first login
+      const isFirstLogin = !localStorage.getItem('hasLoggedInBefore');
+      
       // Save user to auth context
       login(user);
       
       // Show success toast
       toast.success(`Welcome, ${user.displayName || user.email}!`);
       
-      // Show confetti for every login
-      console.log('Showing confetti for login');
-      setShowConfetti(true);
-      console.log('Confetti state set to true');
+      // Show confetti for first-time login
+      if (isFirstLogin) {
+        setShowConfetti(true);
+        localStorage.setItem('hasLoggedInBefore', 'true');
+        // Hide confetti after 5 seconds
+        setTimeout(() => {
+          setShowConfetti(false);
+        }, 5000);
+      }
       
-      // Also add a simple visual indicator to confirm confetti is triggered
-      console.log('Confetti should be visible now');
-      
-      // Hide confetti after 5 seconds
-      setTimeout(() => {
-        setShowConfetti(false);
-        console.log('Confetti state set to false');
-      }, 5000);
-      
-      // Delay navigation to allow confetti to show
-      setTimeout(() => {
-        // Navigate to homepage
-        navigate('/');
-      }, 1000);
+      // Navigate to homepage
+      navigate('/');
     } catch (err: any) {
       console.error("Google Sign-In Error:", err);
       // Handle generic errors
@@ -77,55 +57,37 @@ const SignIn: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-teal-50 to-cyan-100 flex items-center justify-center p-4">
-      {/* Confetti for login celebration */}
-      {showConfetti && (
-        <Confetti
-          width={windowSize.width}
-          height={windowSize.height}
-          recycle={false}
-          numberOfPieces={800}
-          tweenDuration={12000}
-          gravity={0.1}
-          initialVelocityY={10}
-          initialVelocityX={5}
-          colors={['#FFD700', '#FFA500', '#FF6347', '#FF1493', '#00BFFF', '#32CD32', '#9370DB']}
-          opacity={0.9}
-          confettiSource={{ x: 0, y: 0, w: windowSize.width, h: 0 }}
-          style={{ position: 'fixed', top: 0, left: 0, zIndex: 999999999 }}
-        />
-      )}
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4">
+      {/* Confetti for first-time login */}
+      {showConfetti && <Confetti recycle={false} numberOfPieces={500} tweenDuration={10000} />}
       
       {/* Background decoration */}
-      <div className="absolute top-0 left-0 w-full h-1/3 bg-gradient-to-r from-teal-600 to-cyan-700 rounded-b-3xl shadow-xl z-0"></div>
+      <div className="absolute top-0 left-0 w-full h-1/2 bg-[#015F63] lg:h-64 z-0"></div>
       
-      <div className="relative z-10 w-full max-w-md">
+      <div className="relative z-10 w-full max-w-md animate-in fade-in zoom-in-95 duration-300">
         
         {/* Back Button */}
-        <Link to="/" className="inline-flex items-center text-white/90 hover:text-white mb-6 transition-colors font-medium">
+        <Link to="/" className="inline-flex items-center text-white/80 hover:text-white mb-6 transition-colors font-medium">
           <ChevronLeft className="w-5 h-5 mr-1" /> Back to Home
         </Link>
 
         {/* Card */}
-        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden border border-white/20 backdrop-blur-sm">
-          <div className="p-8">
+        <div className="bg-white rounded-3xl shadow-xl overflow-hidden">
+          <div className="p-8 pt-10">
             
             {/* Header */}
             <div className="text-center mb-8">
-              <div className="flex justify-center mb-6">
-                <div className="bg-gradient-to-br from-teal-500 to-cyan-600 p-3 rounded-2xl shadow-lg">
-                  <img src="/travelease logo.png" alt="TravelEase" className="h-20 w-auto object-contain" />
-                </div>
-              </div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">Welcome to TravelEase</h1>
-              <p className="text-gray-600">Plan your next adventure with AI-powered ease</p>
+               <div className="flex justify-center mb-4">
+                 <img src="/logo.png" alt="TravelEase" className="h-12 w-auto object-contain" />
+               </div>
+               <h1 className="text-2xl font-bold text-gray-900 mb-2">Sign in to TravelEase</h1>
+               <p className="text-gray-500 text-sm">Welcome back! Plan your next adventure with AI-powered ease.</p>
             </div>
 
             {/* Error Message */}
             {error && (
-              <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-center flex items-center justify-center gap-2">
-                <AlertCircle className="w-5 h-5 flex-shrink-0" /> 
-                <span>{error}</span>
+              <div className="mb-6 p-3 bg-red-50 border border-red-100 rounded-lg text-red-600 text-sm text-center flex items-center justify-center gap-2">
+                <AlertCircle className="w-4 h-4" /> {error}
               </div>
             )}
 
@@ -133,13 +95,13 @@ const SignIn: React.FC = () => {
             <button
               onClick={handleGoogleLogin}
               disabled={loading}
-              className="w-full flex items-center justify-center gap-4 bg-white border-2 border-gray-200 text-gray-800 font-bold py-4 px-6 rounded-xl hover:border-teal-300 hover:shadow-lg transition-all duration-300 active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed group relative overflow-hidden shadow-sm"
+              className="w-full flex items-center justify-center gap-3 bg-white border border-gray-300 text-gray-700 font-bold py-3.5 px-4 rounded-full hover:bg-gray-50 hover:border-gray-400 hover:shadow-md transition-all active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed group relative overflow-hidden"
             >
               {loading ? (
-                <div className="w-6 h-6 border-2 border-teal-300 border-t-teal-600 rounded-full animate-spin"></div>
+                <div className="w-5 h-5 border-2 border-gray-300 border-t-gray-600 rounded-full animate-spin"></div>
               ) : (
                 <>
-                  <svg className="w-6 h-6" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5" viewBox="0 0 24 24">
                     <path
                       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
                       fill="#4285F4"
@@ -157,7 +119,7 @@ const SignIn: React.FC = () => {
                       fill="#EA4335"
                     />
                   </svg>
-                  <span className="text-lg">Continue with Google</span>
+                  <span>Continue with Google</span>
                 </>
               )}
             </button>
@@ -167,52 +129,39 @@ const SignIn: React.FC = () => {
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-gray-200"></div>
               </div>
-              <div className="relative flex justify-center">
-                <span className="px-4 bg-white text-gray-500 text-sm">or continue with email</span>
+              <div className="relative flex justify-center text-sm">
+                <span className="px-2 bg-white text-gray-500">or</span>
               </div>
             </div>
 
-            {/* Email Form */}
+            {/* Alternative Input (Visual only for now) */}
             <form className="space-y-4">
-              <div className="space-y-2">
-                <label htmlFor="email" className="block text-sm font-medium text-gray-700">Email Address</label>
                 <input 
-                  id="email"
-                  type="email" 
-                  placeholder="your@email.com" 
-                  className="w-full px-5 py-4 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent transition-all bg-gray-50 focus:bg-white shadow-sm"
+                    type="email" 
+                    placeholder="Email address" 
+                    className="w-full px-4 py-3.5 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#4FC3F7] focus:border-transparent transition-all bg-gray-50 focus:bg-white"
                 />
-              </div>
-              <button 
-                type="button"
-                className="w-full bg-gradient-to-r from-teal-600 to-cyan-700 text-white font-bold py-4 rounded-xl hover:from-teal-700 hover:to-cyan-800 transition-all duration-300 shadow-lg shadow-teal-500/20 hover:shadow-xl"
-              >
-                Continue
-              </button>
+                <button 
+                    type="button"
+                    className="w-full bg-[#015F63] text-white font-bold py-3.5 rounded-xl hover:opacity-90 transition-all shadow-lg shadow-teal-900/10"
+                >
+                    Continue
+                </button>
             </form>
 
             <div className="mt-8 text-center">
-              <p className="text-sm text-gray-600 flex items-center justify-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-teal-500" /> 
-                Secure & encrypted login
-              </p>
+                <p className="text-xs text-gray-500 flex items-center justify-center gap-1">
+                    <ShieldCheck className="w-3 h-3 text-emerald-500" /> Secure Login
+                </p>
             </div>
           </div>
           
           {/* Footer of Card */}
-          <div className="bg-gray-50 px-8 py-6 border-t border-gray-100 text-center">
-            <p className="text-xs text-gray-500">
-              By continuing, you agree to TravelEase's 
-              <a href="#" className="underline hover:text-teal-600 mx-1">Terms of Service</a> 
-              and 
-              <a href="#" className="underline hover:text-teal-600 ml-1">Privacy Policy</a>.
-            </p>
+          <div className="bg-gray-50 px-8 py-4 border-t border-gray-100 text-center">
+              <p className="text-xs text-gray-400">
+                  By continuing, you agree to TravelEase's <a href="#" className="underline hover:text-gray-600">Terms of Service</a> and <a href="#" className="underline hover:text-gray-600">Privacy Policy</a>.
+              </p>
           </div>
-        </div>
-        
-        {/* Additional Info */}
-        <div className="mt-6 text-center">
-          <p className="text-white/80 text-sm">© {new Date().getFullYear()} TravelEase. All rights reserved.</p>
         </div>
       </div>
     </div>

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import * as ReactRouterDOM from 'react-router-dom';
-import { Menu, X, UserCircle, ChevronLeft, ShieldCheck, Users } from 'lucide-react';
+import { Plane, Map, LayoutGrid, Users, Menu, X, UserCircle, Globe } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { signOut } from '../services/auth';
 import { toast } from 'react-toastify';
-import DatabaseDebug from './DatabaseDebug';
+
+const { Link, useLocation } = ReactRouterDOM;
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -12,16 +13,20 @@ interface LayoutProps {
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const { currentUser, logout } = useAuth();
-  const location = ReactRouterDOM.useLocation();
+  const location = useLocation();
   const isAuthPage = location.pathname === '/signin';
+  const { currentUser, logout } = useAuth();
 
-  // Navigation links
+  // Hide Navbar on Auth Pages if desired, or just simplify it. 
+  // For now, we will render it but hide the Sign In button if we are on the Sign In page.
+  
   const navLinks = [
-    { path: '/', label: 'Home', icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" /></svg> },
-    { path: '/create-trip', label: 'Create Trip', icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" /></svg> },
-    { path: '/my-trips', label: 'My Trips', icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M5 3a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2V5a2 2 0 00-2-2H5zM5 11a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 002-2v-2a2 2 0 00-2-2H5zM11 5a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V5zM11 13a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg> },
-    { path: '/destination', label: 'Explore', icon: <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd" /></svg> },
+    { path: '/', label: 'Home', icon: <Globe size={18} /> },
+    { path: '/create-trip', label: 'Create Trip', icon: <Plane size={18} /> },
+    { path: '/my-trips', label: 'My Trips', icon: <LayoutGrid size={18} /> },
+    { path: '/destination', label: 'Destinations', icon: <Map size={18} /> },
+    { path: '/compare', label: 'Compare', icon: <Users size={18} /> },
+    { path: '/guides', label: 'Guides', icon: <UserCircle size={18} /> },
     { path: '/community', label: 'Community', icon: <Users size={18} /> },
   ];
 
@@ -45,19 +50,18 @@ const Navbar: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           <div className="flex items-center gap-2">
-            <ReactRouterDOM.Link to="/" className="flex items-center gap-3">
-              <span className="flex-shrink-0 inline-block w-24 h-20 flex items-center justify-center">
-                <img src="/travelease logo.png" alt="TravelEase Logo" className="h-16 w-auto object-contain" />
-              </span>
+            <Link to="/" className="flex items-center gap-y-2">
+              <span>
+                <img src="/travelease logo.png" alt="TravelEase Logo" className="h-20 w-auto object-contain" /></span>
               <span className="font-bold text-xl text-gray-900 tracking-tight transition-transform duration-200 hover:scale-105">TravelEase</span>
             
-            </ReactRouterDOM.Link>
+            </Link>
           </div>
           
           <div className="hidden md:block">
             <div className="ml-10 flex items-baseline space-x-4">
               {navLinks.map((link) => (
-                <ReactRouterDOM.Link
+                <Link
                   key={link.path}
                   to={link.path}
                   className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium transition-colors whitespace-nowrap ${
@@ -68,7 +72,7 @@ const Navbar: React.FC = () => {
                 >
                   {link.icon}
                   {link.label}
-                </ReactRouterDOM.Link>
+                </Link>
               ))}
             </div>
           </div>
@@ -83,13 +87,13 @@ const Navbar: React.FC = () => {
                 <span>Sign Out</span>
               </button>
             ) : (
-              <ReactRouterDOM.Link 
+              <Link 
                 to="/signin"
                 className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-full text-sm font-medium transition-all shadow-md shadow-emerald-200"
               >
                 <UserCircle size={18} />
                 <span>Sign In</span>
-              </ReactRouterDOM.Link>
+              </Link>
             )}
           </div>
 
@@ -109,7 +113,7 @@ const Navbar: React.FC = () => {
         <div className="md:hidden bg-white border-b border-gray-100">
           <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
             {navLinks.map((link) => (
-              <ReactRouterDOM.Link
+              <Link
                 key={link.path}
                 to={link.path}
                 onClick={() => setIsOpen(false)}
@@ -121,7 +125,7 @@ const Navbar: React.FC = () => {
               >
                 {link.icon}
                 {link.label}
-              </ReactRouterDOM.Link>
+              </Link>
             ))}
             {currentUser ? (
               <button
@@ -135,14 +139,14 @@ const Navbar: React.FC = () => {
                 Sign Out
               </button>
             ) : (
-              <ReactRouterDOM.Link
+              <Link
                 to="/signin"
                 onClick={() => setIsOpen(false)}
                 className="flex items-center gap-3 px-3 py-2 rounded-md text-base font-medium text-emerald-600 bg-emerald-50"
               >
                 <UserCircle size={18} />
                 Sign In
-              </ReactRouterDOM.Link>
+              </Link>
             )}
           </div>
         </div>
@@ -152,7 +156,7 @@ const Navbar: React.FC = () => {
 };
 
 const Footer: React.FC = () => {
-    const location = ReactRouterDOM.useLocation();
+    const location = useLocation();
     const isAuthPage = location.pathname === '/signin';
     if(isAuthPage) return null;
 
@@ -207,7 +211,6 @@ export const Layout: React.FC<LayoutProps> = ({ children }) => {
         {children}
       </main>
       <Footer />
-      <DatabaseDebug />
     </div>
   );
 };

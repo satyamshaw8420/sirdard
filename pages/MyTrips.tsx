@@ -3,7 +3,6 @@ import { SavedTrip, Itinerary } from '../types';
 import { Map, Calendar, ArrowRight, Download, Trash2, CloudOff, Edit2, CheckCircle } from 'lucide-react';
 import * as ReactRouterDOM from 'react-router-dom';
 import { ItineraryView } from '../components/ItineraryView';
-import { databaseService } from '../services/databaseService';
 
 const { Link, useNavigate } = ReactRouterDOM;
 
@@ -13,17 +12,17 @@ const MyTrips: React.FC = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Load trips from database service (which uses localStorage internally)
-    databaseService.getTrips().then(setTrips);
+    const saved = localStorage.getItem('myTrips');
+    if (saved) {
+      setTrips(JSON.parse(saved));
+    }
   }, []);
 
-  const deleteTrip = async (id: string, e: React.MouseEvent) => {
+  const deleteTrip = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    // Delete trip using database service
-    await databaseService.deleteTrip(id);
-    // Update local state
     const updated = trips.filter(t => t.id !== id);
     setTrips(updated);
+    localStorage.setItem('myTrips', JSON.stringify(updated));
     if (selectedTrip?.id === id) setSelectedTrip(null);
   };
 
@@ -32,27 +31,25 @@ const MyTrips: React.FC = () => {
       navigate('/create-trip', { state: { editTrip: trip } });
   };
 
-  const handleUpdateTrip = async (updatedItinerary: Itinerary) => {
+  const handleUpdateTrip = (updatedItinerary: Itinerary) => {
       if (!selectedTrip) return;
       
       const updatedTrip = { ...selectedTrip, ...updatedItinerary };
-      // Save trip using database service
-      await databaseService.saveTrip(updatedTrip);
-      // Update local state
       const updatedTripsList = trips.map(t => t.id === selectedTrip.id ? updatedTrip : t);
+      
       setTrips(updatedTripsList);
+      localStorage.setItem('myTrips', JSON.stringify(updatedTripsList));
       setSelectedTrip(updatedTrip); // Update current view
   };
 
-  const handleBookTrip = async () => {
+  const handleBookTrip = () => {
       if (!selectedTrip) return;
 
       const bookedTrip = { ...selectedTrip, isBooked: true };
-      // Save trip using database service
-      await databaseService.saveTrip(bookedTrip);
-      // Update local state
       const updatedTripsList = trips.map(t => t.id === selectedTrip.id ? bookedTrip : t);
+      
       setTrips(updatedTripsList);
+      localStorage.setItem('myTrips', JSON.stringify(updatedTripsList));
       setSelectedTrip(bookedTrip);
   };
 

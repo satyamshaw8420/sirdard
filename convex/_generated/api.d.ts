@@ -8,21 +8,13 @@
  * @module
  */
 
-import type * as api_ from "../api.js";
-import type * as trips from "../trips.js";
-import type * as users from "../users.js";
-
 import type {
   ApiFromModules,
   FilterApi,
   FunctionReference,
 } from "convex/server";
 
-declare const fullApi: ApiFromModules<{
-  api: typeof api_;
-  trips: typeof trips;
-  users: typeof users;
-}>;
+declare const fullApi: ApiFromModules<{}>;
 
 /**
  * A utility for referencing Convex functions in your app's public API.

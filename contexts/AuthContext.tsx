@@ -1,5 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { databaseService } from '../services/databaseService';
 
 interface User {
   uid: string;
@@ -37,10 +36,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const storedUser = localStorage.getItem('user');
     if (storedUser) {
       try {
-        const user = JSON.parse(storedUser);
-        setCurrentUser(user);
-        // Initialize database service with user data
-        databaseService.initialize(user);
+        setCurrentUser(JSON.parse(storedUser));
       } catch (e) {
         console.error('Failed to parse stored user', e);
       }
@@ -50,19 +46,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const login = (user: User) => {
     setCurrentUser(user);
     localStorage.setItem('user', JSON.stringify(user));
-    // Initialize database service with user data
-    databaseService.initialize(user);
-    // Save user data to database
-    databaseService.saveUser(user);
   };
 
   const logout = () => {
     setCurrentUser(null);
     localStorage.removeItem('user');
-    // Clear database service user data
-    databaseService.clearUserData();
-    // Remove the hasLoggedInBefore flag on logout so confetti shows on next login
-    localStorage.removeItem('hasLoggedInBefore');
   };
 
   const value = {
