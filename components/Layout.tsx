@@ -47,7 +47,7 @@ const Navbar: React.FC = () => {
           <div className="flex items-center gap-2">
             <ReactRouterDOM.Link to="/" className="flex items-center gap-3">
               <span className="flex-shrink-0 inline-block w-24 h-20 flex items-center justify-center">
-                <img src="/travelease logo.png" alt="TravelEase Logo" className="h-[130px] w-auto object-contain" />
+                <img src="/travelease logo.png" alt="TravelEase Logo" className="h-16 w-auto object-contain" />
               </span>
               <span className="font-bold text-xl text-gray-900 tracking-tight transition-transform duration-200 hover:scale-105">TravelEase</span>
             
@@ -55,7 +55,7 @@ const Navbar: React.FC = () => {
           </div>
           
           <div className="hidden md:block">
-            <div className="ml-10 flex items-baseline space-x-6">
+            <div className="ml-10 flex items-baseline space-x-4">
               {navLinks.map((link) => (
                 <ReactRouterDOM.Link
                   key={link.path}
