@@ -79,7 +79,7 @@ const CreateTrip: React.FC = () => {
       if (isValidDestination(tempDest.trim())) {
         addDestination(tempDest.trim());
       } else {
-        alert('Please enter a valid destination.');
+        alert('Please select a destination from the suggestions or enter a valid city name.');
       }
     }
   };
@@ -87,7 +87,21 @@ const CreateTrip: React.FC = () => {
   // Add validation function for destinations
   const isValidDestination = (dest: string): boolean => {
     // Prevent completely empty or whitespace-only entries
-    return dest.trim().length > 0;
+    if (dest.trim().length === 0) {
+      return false;
+    }
+    
+    // Check if it's in our popular destinations list (exact match or partial match)
+    const isPopular = POPULAR_DESTINATIONS.some(d => 
+      d.toLowerCase().includes(dest.toLowerCase())
+    );
+    
+    // Additional validation: Check if it looks like a real place name
+    // (contains at least one letter and doesn't consist only of random characters)
+    const hasValidCharacters = /^[a-zA-Z\s,\-.'()&]+$/.test(dest.trim());
+    
+    // Allow if it's in popular destinations or looks like a valid place name
+    return isPopular || hasValidCharacters;
   };
 
   const addDestination = (dest: string) => {
@@ -165,7 +179,7 @@ const CreateTrip: React.FC = () => {
           setPrefs(finalPrefs);
           setTempDest('');
       } else {
-          alert('Please enter a valid destination.');
+          alert('Please select a destination from the suggestions or enter a valid city name.');
           return;
       }
   }
