@@ -78,7 +78,7 @@ const SignIn: React.FC = () => {
             {/* Header */}
             <div className="text-center mb-8">
                <div className="flex justify-center mb-4">
-                 <img src="/logo.png" alt="TravelEase" className="h-12 w-auto object-contain" />
+                 <img src="/travelease logo.png" alt="TravelEase" className="h-[120px] w-auto object-contain" />
                </div>
                <h1 className="text-2xl font-bold text-gray-900 mb-2">Sign in to TravelEase</h1>
                <p className="text-gray-500 text-sm">Welcome back! Plan your next adventure with AI-powered ease.</p>
