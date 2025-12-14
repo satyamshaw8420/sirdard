@@ -25,5 +25,12 @@
     },
     "allowImportingTsExtensions": true,
     "noEmit": true
-  }
+  },
+  "include": [
+    "src/**/*",
+    "services/**/*",
+    "contexts/**/*",
+    "components/**/*",
+    "pages/**/*"
+  ]
 }
