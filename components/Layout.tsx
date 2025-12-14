@@ -22,7 +22,7 @@ const Navbar: React.FC = () => {
   
   const navLinks = [
     { path: '/', label: 'Home', icon: <Globe size={18} /> },
-    { path: '/create-trip', label: 'Create Trip', icon: <Plane size={18} /> },
+    ...(currentUser ? [{ path: '/create-trip', label: 'Create Trip', icon: <Plane size={18} /> }] : []),
     { path: '/my-trips', label: 'My Trips', icon: <LayoutGrid size={18} /> },
     { path: '/destination', label: 'Destinations', icon: <Map size={18} /> },
     { path: '/compare', label: 'Compare', icon: <Users size={18} /> },
@@ -165,7 +165,7 @@ const Footer: React.FC = () => {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
                 <div className="flex items-center gap-3 mb-6">
-                <img src="/travelease logo.png" alt="TravelEase Logo" className="h-20 w-auto object-contain bg-black/10 rounded-lg p-1 hover:scale-105 transition-transform duration-200" />
+                <img src="/travelease logo.png" alt="TravelEase Logo" className="h-10 w-auto object-contain bg-black/10 rounded-lg p-1 hover:scale-105 transition-transform duration-200" />
                 <span className="font-bold text-2xl">TravelEase</span>
                 </div>
                 <p className="text-gray-400 text-sm">Travel Made Effortless. AI-powered itineraries, verified guides, and a community of explorers.</p>

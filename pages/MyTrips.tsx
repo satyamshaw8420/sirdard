@@ -3,6 +3,7 @@ import { SavedTrip, Itinerary } from '../types';
 import { Map, Calendar, ArrowRight, Download, Trash2, CloudOff, Edit2, CheckCircle } from 'lucide-react';
 import * as ReactRouterDOM from 'react-router-dom';
 import { ItineraryView } from '../components/ItineraryView';
+import { useAuth } from '../contexts/AuthContext';
 
 const { Link, useNavigate } = ReactRouterDOM;
 
@@ -10,13 +11,17 @@ const MyTrips: React.FC = () => {
   const [trips, setTrips] = useState<SavedTrip[]>([]);
   const [selectedTrip, setSelectedTrip] = useState<SavedTrip | null>(null);
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
 
   useEffect(() => {
-    const saved = localStorage.getItem('myTrips');
-    if (saved) {
-      setTrips(JSON.parse(saved));
+    // Only load trips if user is authenticated
+    if (currentUser) {
+      const saved = localStorage.getItem('myTrips');
+      if (saved) {
+        setTrips(JSON.parse(saved));
+      }
     }
-  }, []);
+  }, [currentUser]);
 
   const deleteTrip = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -52,6 +57,22 @@ const MyTrips: React.FC = () => {
       localStorage.setItem('myTrips', JSON.stringify(updatedTripsList));
       setSelectedTrip(bookedTrip);
   };
+
+  // Show message if user is not authenticated
+  if (!currentUser) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-12">
+        <div className="text-center py-20 bg-gray-50 rounded-2xl border-2 border-dashed border-gray-200">
+          <CloudOff className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+          <h3 className="text-xl font-medium text-gray-600 mb-2">Authentication Required</h3>
+          <p className="text-gray-400 mb-6">Please sign in to view your trips.</p>
+          <Link to="/signin" className="bg-emerald-500 text-white px-6 py-3 rounded-full font-medium hover:bg-emerald-600 transition-colors">
+            Sign In
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (selectedTrip) {
       return (

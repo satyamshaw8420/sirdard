@@ -12,6 +12,7 @@ import SignIn from './pages/SignIn';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { motion } from 'framer-motion';
+import { ProtectedRoute } from './components/ProtectedRoute';
 
 const { HashRouter: Router, Routes, Route } = ReactRouterDOM;
 
@@ -28,8 +29,16 @@ const App: React.FC = () => {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/signin" element={<SignIn />} />
-            <Route path="/create-trip" element={<CreateTrip />} />
-            <Route path="/my-trips" element={<MyTrips />} />
+            <Route path="/create-trip" element={
+              <ProtectedRoute>
+                <CreateTrip />
+              </ProtectedRoute>
+            } />
+            <Route path="/my-trips" element={
+              <ProtectedRoute>
+                <MyTrips />
+              </ProtectedRoute>
+            } />
             <Route path="/destination" element={<Destination />} />
             <Route path="/compare" element={<Compare />} />
             <Route path="/community" element={<Community />} />
