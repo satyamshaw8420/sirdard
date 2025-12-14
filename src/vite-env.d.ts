@@ -1,4 +1,4 @@
-/// <reference types="vite/client" />
+en/// <reference types="vite/client" />
 
 interface ImportMetaEnv {
   readonly VITE_API_KEY: string;

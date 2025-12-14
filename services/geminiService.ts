@@ -5,9 +5,21 @@ import { TripPreferences, Itinerary } from "../types";
 // Using VITE_ prefix for Vite environment variables
 const API_KEY = import.meta.env.VITE_API_KEY || '';
 
+// Log the API key status for debugging (without exposing the full key)
+console.log("Gemini API Key Status:", API_KEY ? `Key present (starts with ${API_KEY.substring(0, 5)}...)` : "No key found");
+
 const ai = new GoogleGenAI({ apiKey: API_KEY });
 
 export const generateItinerary = async (prefs: TripPreferences): Promise<Itinerary> => {
+  // Validate API key before making request
+  if (!API_KEY) {
+    throw new Error("API key not configured. Please set VITE_API_KEY in your .env file.");
+  }
+  
+  if (API_KEY.length < 10) {
+    throw new Error("API key appears to be invalid. Please check your .env file.");
+  }
+
   const modelId = "gemini-2.5-flash";
   
   const prompt = `
@@ -81,11 +93,24 @@ export const generateItinerary = async (prefs: TripPreferences): Promise<Itinera
 
   } catch (error) {
     console.error("Gemini API Error:", error);
+    // If it's a 400 error related to API key, provide a more specific message
+    if (error.message && error.message.includes("API key not valid")) {
+      throw new Error("Invalid API key. Please check your VITE_API_KEY in the .env file and ensure it's a valid Gemini API key.");
+    }
     throw error;
   }
 };
 
 export const getDestinationDetails = async (destination: string) => {
+  // Validate API key before making request
+  if (!API_KEY) {
+    throw new Error("API key not configured. Please set VITE_API_KEY in your .env file.");
+  }
+  
+  if (API_KEY.length < 10) {
+    throw new Error("API key appears to be invalid. Please check your .env file.");
+  }
+
   const modelId = "gemini-2.5-flash";
   // Using grounding to get real, up-to-date facts
   try {
@@ -104,6 +129,10 @@ export const getDestinationDetails = async (destination: string) => {
     };
   } catch (error) {
     console.error("Gemini Destination Error:", error);
+    // If it's a 400 error related to API key, provide a more specific message
+    if (error.message && error.message.includes("API key not valid")) {
+      throw new Error("Invalid API key. Please check your VITE_API_KEY in the .env file and ensure it's a valid Gemini API key.");
+    }
     throw error;
   }
 };

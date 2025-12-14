@@ -37,7 +37,7 @@ VITE_GOOGLE_AUTH_CLIENT_ID=your_google_auth_client_id_here
 
 1. Go to [Google AI Studio](https://aistudio.google.com/)
 2. Sign in with your Google account
-3. Create a new API key
+3. Create a new API key (Important: If you see a message that your previous key was leaked, create a completely new one)
 4. Copy the API key and paste it as the value for `VITE_API_KEY` in your `.env` file
 
 #### Getting a Google OAuth Client ID
@@ -107,6 +107,7 @@ If you encounter API key errors:
 1. Verify that your `.env` file contains the correct API key
 2. Ensure the API key hasn't been revoked or expired
 3. Check that the API key has the necessary permissions
+4. **Important**: If you get a "leaked key" error, you must create a completely new API key as Google has permanently blocked the compromised key
 
 ### Authentication Issues
 
