@@ -75,8 +75,19 @@ const CreateTrip: React.FC = () => {
   const handleDestAdd = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && tempDest.trim()) {
       e.preventDefault();
-      addDestination(tempDest.trim());
+      // Validate destination before adding
+      if (isValidDestination(tempDest.trim())) {
+        addDestination(tempDest.trim());
+      } else {
+        alert('Please enter a valid destination.');
+      }
     }
+  };
+
+  // Add validation function for destinations
+  const isValidDestination = (dest: string): boolean => {
+    // Prevent completely empty or whitespace-only entries
+    return dest.trim().length > 0;
   };
 
   const addDestination = (dest: string) => {
@@ -139,19 +150,25 @@ const CreateTrip: React.FC = () => {
     // Auto-add pending destination if user typed it but didn't press Enter
     let finalPrefs = { ...prefs };
     if (tempDest.trim()) {
-        const allDests = [finalPrefs.destination, ...finalPrefs.additionalDestinations].filter(Boolean);
-        // Only add if not duplicate
-        if (!allDests.some(d => d.toLowerCase() === tempDest.trim().toLowerCase())) {
-            if (!finalPrefs.destination) {
-                finalPrefs.destination = tempDest.trim();
-            } else {
-                finalPrefs.additionalDestinations = [...finalPrefs.additionalDestinations, tempDest.trim()];
-            }
-        }
-        // Sync state
-        setPrefs(finalPrefs);
-        setTempDest('');
-    }
+      // Validate before auto-adding
+      if (isValidDestination(tempDest.trim())) {
+          const allDests = [finalPrefs.destination, ...finalPrefs.additionalDestinations].filter(Boolean);
+          // Only add if not duplicate
+          if (!allDests.some(d => d.toLowerCase() === tempDest.trim().toLowerCase())) {
+              if (!finalPrefs.destination) {
+                  finalPrefs.destination = tempDest.trim();
+              } else {
+                  finalPrefs.additionalDestinations = [...finalPrefs.additionalDestinations, tempDest.trim()];
+              }
+          }
+          // Sync state
+          setPrefs(finalPrefs);
+          setTempDest('');
+      } else {
+          alert('Please enter a valid destination.');
+          return;
+      }
+  }
 
     console.log("Submitting Trip Preferences (JSON):", JSON.stringify(finalPrefs, null, 2));
 
